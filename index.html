@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أحمد علاء الدين العبد |portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: #050505;
+      color: #ffffff;
+      overflow-x: hidden;
+    }
+
+    /* Three.js canvas container */
+    #canvas-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+    }
+
+    /* Navigation */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 1.5rem 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #00f2ff 0%, #7000ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: #e0e0e0;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: color 0.3s ease;
+    }
+
+    .nav-links a:hover {
+      color: #00f2ff;
+    }
+
+    .nav-cta {
+      padding: 0.7rem 1.4rem;
+      background: linear-gradient(135deg, #00f2ff 0%, #7000ff 100%);
+      color: #000;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.9rem;
+      box-shadow: 0 0 20px rgba(0, 242, 255, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .nav-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 30px rgba(112, 0, 255, 0.45);
+    }
+
+    /* Hero section */
+    .hero {
+      position: relative;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 0 1.5rem;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 50%, rgba(0, 242, 255, 0.12) 0%, transparent 60%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      padding: 0.5rem 1.2rem;
+      border: 1px solid rgba(0, 242, 255, 0.35);
+      border-radius: 50px;
+      color: #00f2ff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      backdrop-filter: blur(8px);
+      background: rgba(0, 242, 255, 0.08);
+      box-shadow: 0 0 20px rgba(0, 242, 255, 0.15);
+      animation: pulseBadge 3s ease-in-out infinite;
+    }
+
+    @keyframes pulseBadge {
+      0%, 100% { box-shadow: 0 0 20px rgba(0, 242, 255, 0.15); transform: scale(1); }
+      50% { box-shadow: 0 0 35px rgba(0, 242, 255, 0.3); transform: scale(1.03); }
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 8vw, 5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
+      letter-spacing: -1px;
+    }
+
+    .hero h1 .gradient {
+      background: linear-gradient(135deg, #00f2ff 0%, #7000ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      font-size: clamp(1rem, 2vw, 1.3rem);
+      color: #b0b0b0;
+      margin-bottom: 2.5rem;
+      line-height: 1.7;
+      max-width: 650px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      padding: 1rem 2rem;
+      background: linear-gradient(135deg, #00f2ff 0%, #7000ff 100%);
+      color: #000;
+      border: none;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(0, 242, 255, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      font-family: inherit;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 40px rgba(112, 0, 255, 0.45);
+    }
+
+    .btn-secondary {
+      padding: 1rem 2rem;
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+      font-family: inherit;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: translateY(-3px);
+    }
+
+    /* Scroll indicator */
+    .scroll-indicator {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      color: #888;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      animation: bounce 2s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(10px); }
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 60px;
+      background: linear-gradient(to bottom, #00f2ff, transparent);
+    }
+
+    /* Section styling */
+    section {
+      padding: 100px 5%;
+      position: relative;
+    }
+
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 3rem;
+      color: #fff;
+    }
+
+    .section-title .highlight {
+      color: #00f2ff;
+    }
+
+    /* Cards grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 2.5rem 2rem;
+      backdrop-filter: blur(10px);
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, #00f2ff, #7000ff);
+      transform: scaleX(0);
+      transition: transform 0.3s ease;
+      transform-origin: left;
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(0, 242, 255, 0.3);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .card h3 {
+      font-size: 1.3rem;
+      margin-bottom: 1rem;
+      color: #fff;
+    }
+
+    .card p {
+      color: #b0b0b0;
+      line-height: 1.6;
+      font-size: 0.95rem;
+    }
+
+    .card-icon {
+      font-size: 2.5rem;
+      margin-bottom: 1.2rem;
+      display: inline-block;
+      filter: drop-shadow(0 0 8px rgba(0, 242, 255, 0.4));
+    }
+
+    /* About section */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .about-text h2 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      margin-bottom: 1.5rem;
+      line-height: 1.2;
+    }
+
+    .about-text h2 .highlight {
+      color: #00f2ff;
+    }
+
+    .about-text p {
+      color: #b0b0b0;
+      line-height: 1.8;
+      font-size: 1.1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stats {
+      display: flex;
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat .number {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #00f2ff;
+      display: block;
+    }
+
+    .stat .label {
+      font-size: 0.85rem;
+      color: #888;
+      margin-top: 0.25rem;
+    }
+
+    .about-visual {
+      height: 400px;
+      width: 100%;
+      background: radial-gradient(circle at center, rgba(0, 242, 255, 0.1) 0%, transparent 70%);
+      border-radius: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      color: rgba(0, 242, 255, 0.2);
+    }
+
+    /* Contact section */
+    .contact {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .contact h2 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      margin-bottom: 1rem;
+    }
+
+    .contact p {
+      color: #b0b0b0;
+      font-size: 1.1rem;
+      margin-bottom: 2.5rem;
+      line-height: 1.6;
+    }
+
+    .contact-links {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .contact-link {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: #00f2ff;
+      text-decoration: none;
+      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .contact-link:hover {
+      background: rgba(0, 242, 255, 0.15);
+      color: #fff;
+      transform: translateY(-4px);
+      box-shadow: 0 0 25px rgba(0, 242, 255, 0.25);
+    }
+
+    /* Footer */
+    footer {
+      padding: 3rem 5%;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      text-align: center;
+      color: #666;
+      font-size: 0.9rem;
+    }
+
+    footer .name {
+      color: #fff;
+      font-weight: 700;
+      background: linear-gradient(135deg, #00f2ff 0%, #7000ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+
+      .about-grid {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+      }
+
+      .stats {
+        flex-direction: column;
+        gap: 1.5rem;
+        align-items: center;
+      }
+
+      .hero h1 {
+        font-size: 2.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="logo">أحمد علاء الدين العبد</div>
+    <ul class="nav-links">
+      <li><a href="#about">عنّي</a></li>
+      <li><a href="#services">الخدمات</a></li>
+      <li><a href="#contact">اتصل بي</a></li>
+    </ul>
+    <a href="#contact" class="nav-cta">تواصل الآن</a>
+  </nav>
+
+  <div id="canvas-container"></div>
+
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">(portfolio)</div>
+      <h1>أحمد علاء الدين العبد<span class="gradient">.</span></h1>
+      <p>مطور ومصمم شغوف بصناعة تجارب ويب تفاعلية باستخدام تقنيات ثلاثية الأبعاد وحركة سلسة تجذب الانتباه.</p>
+      <div class="hero-actions">
+        <button class="btn-primary">عرض الأعمال</button>
+        <button class="btn-secondary">عنّي</button>
+      </div>
+    </div>
+    <div class="scroll-indicator">
+      <div class="scroll-line"></div>
+      scroll down
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="about-grid">
+      <div class="about-text">
+        <h2>عن <span class="highlight">أحمد علاء الدين العبد</span></h2>
+        <p>أعمل على تصميم وتطوير واجهات مستخدم عصرية,Tecnhologies Three.js و WebGL لإضافة بعد ثلاثي الأبعاد إلى المشاريع الرقمية، مع التركيز على الأداء العالي وتجربة المستخدم السلسة.</p>
+        <p>أؤمن بأن التصميم الجيد ليس فقط كيف يبدو الشيء، بل كيف يعمل وكيف يشعر المستخدم عند التفاعل معه.</p>
+        <div class="stats">
+          <div class="stat">
+            <span class="number">3+</span>
+            <span class="label">سنوات خبرة</span>
+          </div>
+          <div class="stat">
+            <span class="number">15+</span>
+            <span class="label">مشروع منجز</span>
+          </div>
+          <div class="stat">
+            <span class="number">100%</span>
+            <span class="label">التزام بالجودة</span>
+          </div>
+        </div>
+      </div>
+      <div class="about-visual">
+        <span>🌀</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="services">
+    <div class="section-title">الخدمات التي <span class="highlight">أقدمها</span></div>
+    <div class="cards-grid">
+      <div class="card">
+        <span class="card-icon">🎨</span>
+        <h3>تصميم واجهات المستخدم</h3>
+        <p>تصميم واجهات عصرية وسهلة الاستخدام تركز على تجربة المستخدم والجمال البصري لكل شاشة.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon>🌀</span>
+        <h3>تأثيرات ثلاثية الأبعاد</h3>
+        <p>إضافة حركة وتأثيرات 3D تفاعلية باستخدام Three.js و WebGL لإعطاء موقعك بعدًا جديدًا.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">⚡</span>
+        <h3>تطوير واجهات أمامية</h3>
+        <p>بناء مواقع سريعة الاستجابة ومتوافقة مع جميع الأجهزة باستخدام تقنيات الويب الحديثة.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <h2>لنبدأ <span class="highlight">مشروعك القادم</span></h2>
+    <p>لديك فكرة أو مشروع وتريد تحويله إلى حقيقة؟ تواصل معي الآن وسنبدأ العمل معًا.</p>
+    <div class="contact-links">
+      <a href="mailto:example@email.com" class="contact-link" title="بريد إلكتروني">✉️</a>
+      <a href="#" class="contact-link" title="لينكد إن">💼</a>
+      <a href="#" class="contact-link" title="github">🐙</a>
+      <a href="#" class="contact-link" title="بيهانس">🎨</a>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2026 <span class="name">أحمد علاء الدين العبد</span>. جميع الحقوق محفوظة.</p>
+  </footer>
+
+  <!-- Three.js from CDN -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.162.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.162.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.z = 5;
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(window.devicePixelRatio);
+    container.appendChild(renderer.domElement);
+
+    // Ambient light
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+    scene.add(ambientLight);
+
+    // Point lights
+    const pointLight1 = new THREE.PointLight(0x00f2ff, 2);
+    pointLight1.position.set(5, 5, 5);
+    scene.add(pointLight1);
+
+    const pointLight2 = new THREE.PointLight(0x7000ff, 2);
+    pointLight2.position.set(-5, -5, 5);
+    scene.add(pointLight2);
+
+    // Torus knot geometry
+    const geometry = new THREE.TorusKnotGeometry(1, 0.3, 100, 16);
+    const material = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      metalness: 0.7,
+      roughness: 0.2,
+      emissive: 0x000000,
+      emissiveIntensity: 1
+    });
+    const torusKnot = new THREE.Mesh(geometry, material);
+    scene.add(torusKnot);
+
+    // Particles
+    const particlesGeometry = new THREE.BufferGeometry();
+    const particlesCount = 800;
+    const posArray = new Float32Array(particlesCount * 3);
+
+    for (let i = 0; i < particlesCount * 3; i++) {
+      posArray[i] = (Math.random() - 0.5) * 20;
+    }
+
+    particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+    const particlesMaterial = new THREE.PointsMaterial({
+      size: 0.02,
+      color: 0x00f2ff,
+      transparent: true,
+      opacity: 0.6
+    });
+    const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+    scene.add(particlesMesh);
+
+    // Mouse interaction
+    let mouseX = 0;
+    let mouseY = 0;
+    let targetX = 0;
+    let targetY = 0;
+
+    const windowHalfX = window.innerWidth / 2;
+    const windowHalfY = window.innerHeight / 2;
+
+    document.addEventListener('mousemove', (event) => {
+      mouseX = (event.clientX - windowHalfX);
+      mouseY = (event.clientY - windowHalfY);
+    });
+
+    // Animation loop
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const elapsedTime = clock.getElapsedTime();
+
+      // Rotate torus knot
+      torusKnot.rotation.x = elapsedTime * 0.5;
+      torusKnot.rotation.y = elapsedTime * 0.5;
+      torusKnot.rotation.z = elapsedTime * 0.3;
+
+      // Smooth float
+      torusKnot.position.y = Math.sin(elapsedTime) * 0.2;
+
+      // Particles slow rotation
+      particlesMesh.rotation.y = elapsedTime * 0.05;
+
+      // Mouse ease
+      targetX = mouseX * 0.001;
+      targetY = mouseY * 0.001;
+
+      torusKnot.rotation.x += 0.05 * (targetY - torusKnot.rotation.x);
+      torusKnot.rotation.y += 0.05 * (targetX - torusKnot.rotation.y);
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    // Handle resize
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
